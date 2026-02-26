@@ -154,7 +154,46 @@ Both bugs are in the same vendor package (`relaticle/custom-fields`), suggesting
 
 ---
 
+## Follow-up (2026-02-26 23:00 UTC)
+
+Additional unresolved issues were reviewed.
+
+### RELATICLE-CRM-36 (N+1 in `manage-fields-table`) 
+
+**Sentry:** https://relaticle.sentry.io/issues/RELATICLE-CRM-36  
+**Status:** regressed (24 occurrences total)
+
+Observed repeated query:
+
+```sql
+select * from "custom_fields" where "custom_fields"."id" = ? and "tenant_id" = ? order by "sort_order" asc limit 1
+```
+
+This is coming from `relaticle/custom-fields` Livewire table rendering/actions path (`ManageFieldsTable` and related model accessors), not first-party app code in this repository.
+
+### RELATICLE-CRM-3H (N+1 on Opportunities Board)
+
+**Sentry:** https://relaticle.sentry.io/issues/RELATICLE-CRM-3H  
+**Status:** new (1 occurrence)
+
+Transaction points to:
+- `flowforge::filament.pages.board-page`
+- route `/{tenant}/opportunities-board`
+
+The board implementation is package-driven and not present in first-party source (`app/`, `app-modules/`, `routes/`) in this repository.
+
+### Current conclusion
+
+These two items should be treated as **vendor/package-level issues** and fixed in upstream packages:
+- `relaticle/custom-fields` (CRM-36)
+- board package used by `flowforge::filament.pages.board-page` (CRM-3H)
+
+No safe first-party patch was available in this repository during this run.
+
+---
+
 **Next steps:**
 1. Create fix PR to https://github.com/relaticle/custom-fields
-2. Alert Manuk via Telegram
-3. Monitor Sentry for additional events
+2. Investigate board package source and prepare upstream fix PR for CRM-3H
+3. Alert Manuk via Telegram
+4. Monitor Sentry for additional events
